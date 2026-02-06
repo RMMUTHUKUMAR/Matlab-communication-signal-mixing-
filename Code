@@ -1,0 +1,51 @@
+clear; 
+clc; 
+close all;
+
+fs = 10000
+T = 1/fs;                     
+L = 1000;                     
+t = (0:L-1)*T;                
+
+fm = 100;                     
+fc = 1000;                    
+
+message = cos(2*pi*fm*t);     
+carrier = cos(2*pi*fc*t);     
+
+mixed_signal = message .* carrier;
+
+f = fs*(0:(L/2))/L;           
+
+Y_msg = fft(message);
+Y_mix = fft(mixed_signal);
+
+P2_msg = abs(Y_msg/L);
+P1_msg = P2_msg(1:L/2+1);
+P1_msg(2:end-1) = 2*P1_msg(2:end-1);
+
+P2_mix = abs(Y_mix/L);
+P1_mix = P2_mix(1:L/2+1);
+P1_mix(2:end-1) = 2*P1_mix(2:end-1);
+
+figure('Name', 'Signal Mixing in MATLAB');
+
+subplot(2,1,1);
+plot(t(1:200), message(1:200), 'b', 'LineWidth', 1); hold on;
+plot(t(1:200), mixed_signal(1:200), 'r', 'LineWidth', 1);
+title('Time Domain: Message vs. Mixed Signal');
+xlabel('Time (s)'); ylabel('Amplitude');
+legend('Message', 'Mixed (Modulated)');
+grid on;
+
+subplot(2,1,2);
+plot(f, P1_msg, 'b', 'LineWidth', 1.5); hold on;
+plot(f, P1_mix, 'r', 'LineWidth', 1.5);
+title('Frequency Domain: Spectral Shift');
+xlabel('Frequency (Hz)'); ylabel('|P1(f)|');
+legend('Message Spectrum (100Hz)', 'Mixed Spectrum (900Hz & 1100Hz)');
+axis([0 2000 0 1]); % Zoom in on area of interest
+grid on;
+
+
+
